@@ -91,4 +91,31 @@ class TopologyRenderTest < Minitest::Spec
 │                    End.fail_fast \e[91m⏹ \e[0m                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────────────────────────┘)
   end
+
+  it "FastTrack / Operation with taskWrap" do
+    my_operation = Class.new(Trailblazer::Operation) do
+      step :model
+      step :validate
+    end
+
+    output = Trailblazer::Developer::Render::Topology.(my_operation, header: "MyActivity", task_wrap: true)
+    puts output
+
+    assert_equal output, %(asdf)
+  end
+end
+
+class IntrospectTest < Minitest::Spec
+  it "what" do
+    my_operation = Class.new(Trailblazer::Activity::Railway) do
+      step :model
+      # step :validate
+    end
+
+    output = Trailblazer::Developer::Render::Circuit::Introspect.(my_operation.config.circuit, level: 0)
+    pp output
+    assert_equal output, [
+      1
+    ]
+  end
 end

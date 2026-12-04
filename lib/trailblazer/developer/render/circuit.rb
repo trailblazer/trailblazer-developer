@@ -2,10 +2,46 @@ module Trailblazer
   module Developer
     module Render
       module Circuit
+        module Introspect # DISCUSS: {Traverse}?
+          module_function
+
+          def call(circuit, level:, **)
+            flow_map = circuit.flow_map
+            nodes    = circuit.nodes
+
+            flow_map.flat_map do |id, connections|
+              nested_rows = []
+
+              if nodes[id].task.is_a?(Trailblazer::Circuit) # FIXME: how to detect nesting? Topology etc
+                nested_rows = call(nodes[id].task, level: level + 1)
+              end
+
+              [
+                [level, id, connections],
+                *nested_rows
+              ]
+            end
+          end
+        end
+
         module_function
 
-        def call(circuit, header: "", width_left: 33, width_right: 66, **options)
-          cells = circuit.flow_map.collect do |id, connections|
+        def call(circuit, header: "", width_left: 33, width_right: 66, task_wrap: false, **options)
+          rows = Introspect.(circuit, level: 0)
+
+          unless task_wrap
+            rows = rows.find_all { |(level, _)| level == 0 } # default behavior, don't dive and traverse.
+          end
+
+          if task_wrap
+            pp rows
+            raise "rows contain connections, and Present doesn't get it"
+            rows = Trace::Present::Tree.render(rows, width_left: 0, symbols: Render::RIGHT_TO_LEFT_SYMBOLS)
+              .split("\n") # FIXME.
+          end
+
+
+          cells = rows.collect do |_level, id, connections|
             [
               id,
               connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? [nil, 0] : render_next_steps(extract_next_steps(connections), **options)
@@ -14,6 +50,7 @@ module Trailblazer
 
           content = cells.collect { |id, (nexts, special_chars_count)|
             id    = id.to_s[0, width_left]
+
             nexts = nexts.to_s[0, width_right]
 
             "│" + id.rjust(width_left, " ") + " " + nexts.ljust(width_right + special_chars_count, " ") + " │"
@@ -36,7 +73,6 @@ module Trailblazer
         # FIXME: Resolver::Conditional
 
         # TODO: allow different chars for signal, for b/w output.
-        # TODO: test rendering with FastTrack
         def render_next_steps(connections, config_for_signal: {})
           reset = "\e[0m"
           colors = {
@@ -61,7 +97,7 @@ module Trailblazer
               arrow = config[:symbol]
               color = config[:color]
             else
-              color = colors[signal]
+              color = colors[signal] || ""
             end
 
             special_chars_count += color.size
