@@ -30,9 +30,10 @@ class RenderCircuitTest < Minitest::Spec
       [:compile_adds_for_sequence, method(:compile_adds_for_sequence)],
     )
 
-    puts Trailblazer::Developer::Render::Circuit.(my_circuit)
+    puts Trailblazer::Developer::Render::Circuit.(my_circuit, header: "my_circuit")
 
-    assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit), %(┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+    assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit, header: "my_circuit"),
+%(┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │        normalize_macro_interface                                                                    │
 │                         is_step? \e[32m▶ normalize_id_for_step\e[0m \e[33m▶ build_node_for_task\e[0m                      │
 │            normalize_id_for_step ▶ build_node_for_step\e[0m                                              │

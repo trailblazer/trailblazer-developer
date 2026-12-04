@@ -4,7 +4,7 @@ module Trailblazer
       module Circuit
         module_function
 
-        def call(circuit, width_left: 33, width_right: 66)
+        def call(circuit, header: "", width_left: 33, width_right: 66)
           cells = circuit.flow_map.collect do |id, connections|
             [
               id,
@@ -21,7 +21,7 @@ module Trailblazer
 
           width = width_left + width_right + 4 # 4 because two | and two whitespace.
 
-          top_margin    = "┌" + "".rjust(width - 2, "─") + "┐"
+          top_margin    = "┌─" + header + "".rjust(width - 3 - header.size, "─") + "┐"
           bottom_margin = "└" + "".rjust(width - 2, "─") + "┘"
 
           return "#{top_margin}\n#{content}\n#{bottom_margin}"
