@@ -74,20 +74,24 @@ module Trailblazer::Developer
           return child_branches
         end
 
-        def render(nodes)
+        SYMBOLS = {
+          tab: "    ",
+          pipe: "|   ",
+          branch_off: "|-- ",
+          terminus: "`-- ",
+        }
+
+        def render(nodes, symbols: SYMBOLS, width_left: nil)
           nodes_with_index = nodes.collect.with_index { |node, index| [*node, index] }
 
           graph_nodes = normalize_graph_attributes(nil, nodes_with_index, -1, index: nil)
 
-          tab        = "    "
-          pipe       = "|   "
-          branch_off = "|-- "
-          terminus   = "`-- "
+          tab, pipe, branch_off, terminus = symbols[:tab], symbols[:pipe], symbols[:branch_off], symbols[:terminus]
 
           output = graph_nodes.collect do |level, string, id, options|
             leaf, parent_i = options[:leaf], options[:parent_i]
 
-            left = ""
+            left = []
             if level > 0
               connector = leaf ? terminus : branch_off
 
@@ -100,10 +104,22 @@ module Trailblazer::Developer
               end.reverse
 
               left << connector
-              left = left.join("")
             end
 
-            "#{left}#{string}"
+            line =
+              if width_left
+                left = left.reverse
+                left = left.join("")
+                _line = "#{string}#{left}"
+
+                _line.rjust(width_left, " ")
+              else
+                left = left.join("")
+
+                "#{left}#{string}"
+              end
+
+            line
           end.join("\n")
 
           return output
