@@ -33,7 +33,7 @@ class RenderCircuitTest < Minitest::Spec
     puts Trailblazer::Developer::Render::Circuit.(my_circuit, header: "my_circuit")
 
     assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit, header: "my_circuit"),
-%(┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+%(┌─my_circuit──────────────────────────────────────────────────────────────────────────────────────────┐
 │        normalize_macro_interface                                                                    │
 │                         is_step? \e[32m▶ normalize_id_for_step\e[0m \e[33m▶ build_node_for_task\e[0m                      │
 │            normalize_id_for_step ▶ build_node_for_step\e[0m                                              │
@@ -46,6 +46,49 @@ class RenderCircuitTest < Minitest::Spec
 │             build_task_wrap_node                                                                    │
 │               build_sequence_row                                                                    │
 │        compile_adds_for_sequence                                                                    │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘)
+  end
+
+  it "step with two outputs, one terminating" do
+
+  end
+end
+
+class TopologyRenderTest < Minitest::Spec
+  it "what" do
+    my_activity = Class.new(Trailblazer::Activity::Railway) do
+      step :model
+      step :validate
+    end
+
+    output = Trailblazer::Developer::Render::Topology.(my_activity, header: "MyActivity")
+    puts output
+
+    assert_equal output,
+%(┌─MyActivity──────────────────────────────────────────────────────────────────────────────────────────┐
+│                            model \e[32m▶ validate\e[0m \e[33m▶ End.failure\e[0m                                           │
+│                         validate \e[32m▶ End.success\e[0m \e[33m▶ End.failure\e[0m                                        │
+│                      End.success \e[32m⏹ \e[0m                                                                 │
+│                      End.failure \e[33m⏹ \e[0m                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘)
+  end
+
+  it "FastTrack / Operation" do
+    my_operation = Class.new(Trailblazer::Operation) do
+      step :model
+      step :validate
+    end
+
+    output = Trailblazer::Developer::Render::Topology.(my_operation, header: "MyActivity")
+    puts output
+
+    assert_equal output, %(┌─MyActivity──────────────────────────────────────────────────────────────────────────────────────────┐
+│                            model \e[32m▶ validate\e[0m \e[33m▶ End.failure\e[0m                                           │
+│                         validate \e[32m▶ End.success\e[0m \e[33m▶ End.failure\e[0m                                        │
+│                      End.success \e[32m⏹ \e[0m                                                                 │
+│                      End.failure \e[33m⏹ \e[0m                                                                 │
+│                    End.pass_fast \e[92m⏹ \e[0m                                                                 │
+│                    End.fail_fast \e[91m⏹ \e[0m                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────────────────────────┘)
   end
 end

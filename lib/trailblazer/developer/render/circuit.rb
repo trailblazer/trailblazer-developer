@@ -4,11 +4,11 @@ module Trailblazer
       module Circuit
         module_function
 
-        def call(circuit, header: "", width_left: 33, width_right: 66)
+        def call(circuit, header: "", width_left: 33, width_right: 66, **options)
           cells = circuit.flow_map.collect do |id, connections|
             [
               id,
-              connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? [nil, 0] : render_next_steps(extract_next_steps(connections))
+              connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? [nil, 0] : render_next_steps(extract_next_steps(connections), **options)
             ]
           end
 
@@ -37,7 +37,7 @@ module Trailblazer
 
         # TODO: allow different chars for signal, for b/w output.
         # TODO: test rendering with FastTrack
-        def render_next_steps(connections)
+        def render_next_steps(connections, config_for_signal: {})
           reset = "\e[0m"
           colors = {
             Trailblazer::Activity::Right => "\e[32m",
@@ -45,9 +45,9 @@ module Trailblazer
             nil => "",
           }
 
-          arrow = "→"
-          arrow = "➜"
-          arrow = "▶" # ⎔
+          # arrow = "→"
+          # arrow = "➜"
+          arrow = "▶" #
 
           sort_by = [Activity::Right, Activity::Left]
           connections = connections.sort do |(signal, next_step_id), b| # TODO: well yeah, this is pretty basic and won't work when there's a connection other than Right as element 0.
@@ -57,7 +57,12 @@ module Trailblazer
           special_chars_count = 0
 
           string = connections.collect do |signal, next_step_id|
-            color = colors[signal]
+            if config = config_for_signal[signal]
+              arrow = config[:symbol]
+              color = config[:color]
+            else
+              color = colors[signal]
+            end
 
             special_chars_count += color.size
             special_chars_count += reset.size
