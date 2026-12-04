@@ -32,8 +32,19 @@ class RenderCircuitTest < Minitest::Spec
 
     puts Trailblazer::Developer::Render::Circuit.(my_circuit)
 
-    assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit), %(
-asf
-)
+    assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit), %(┌─────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│        normalize_macro_interface                                                                    │
+│                         is_step? \e[32m▶ normalize_id_for_step\e[0m \e[33m▶ build_node_for_task\e[0m                      │
+│            normalize_id_for_step ▶ build_node_for_step\e[0m                                              │
+│              build_node_for_task ▶ build_task_wrap_pipeline\e[0m                                         │
+│              build_node_for_step ▶ build_task_wrap_pipeline\e[0m                                         │
+│         build_task_wrap_pipeline                                                                    │
+│            normalize_magnetic_to                                                                    │
+│           normalize_prepositions                                                                    │
+│    normalize_adds_insertion_args                                                                    │
+│             build_task_wrap_node                                                                    │
+│               build_sequence_row                                                                    │
+│        compile_adds_for_sequence                                                                    │
+└─────────────────────────────────────────────────────────────────────────────────────────────────────┘)
   end
 end

@@ -4,19 +4,22 @@ module Trailblazer
       module Circuit
         module_function
 
-        def call(circuit, width: 90)
-          # FIXME: use Introspect.
-
+        def call(circuit, width_left: 33, width_right: 66)
           cells = circuit.flow_map.collect do |id, connections|
             [
               id,
-              connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? nil : render_next_steps(extract_next_steps(connections))
+              connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? [nil, 0] : render_next_steps(extract_next_steps(connections))
             ]
           end
 
-          content = cells.collect { |id, nexts|
-            "│" + id.to_s.rjust(width - 60, " ") + " " + nexts.to_s.ljust(width - 30, " ") + " │"
+          content = cells.collect { |id, (nexts, special_chars_count)|
+            id    = id.to_s[0, width_left]
+            nexts = nexts.to_s[0, width_right]
+
+            "│" + id.rjust(width_left, " ") + " " + nexts.ljust(width_right + special_chars_count, " ") + " │"
           }.join("\n")
+
+          width = width_left + width_right + 4 # 4 because two | and two whitespace.
 
           top_margin    = "┌" + "".rjust(width - 2, "─") + "┐"
           bottom_margin = "└" + "".rjust(width - 2, "─") + "┘"
@@ -51,9 +54,18 @@ module Trailblazer
             sort_by.index(signal) || 0 # `sort': comparison of Array with Array failed (ArgumentError) when {index} is nil.
           end
 
-          connections.collect do |signal, next_step_id|
-            "#{colors[signal]}#{arrow} #{next_step_id}#{reset}"
+          special_chars_count = 0
+
+          string = connections.collect do |signal, next_step_id|
+            color = colors[signal]
+
+            special_chars_count += color.size
+            special_chars_count += reset.size
+
+            "#{color}#{arrow} #{next_step_id}#{reset}"
           end.join(" ")
+
+          return string, special_chars_count
         end
       end
     end
