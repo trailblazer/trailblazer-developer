@@ -40,12 +40,7 @@ class TracePresentTreeTest < Minitest::Spec
 
       # orientation: :center,
       width_left: 60,
-      symbols: {
-        tab: "    ",
-        pipe: "   │",
-        branch_off: " ─┤",
-        terminus: " ──┘",
-      }
+      symbols: Trailblazer::Developer::Render::RIGHT_TO_LEFT_SYMBOLS
     )
 
     assert_equal output,
