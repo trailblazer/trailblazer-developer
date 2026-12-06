@@ -5,7 +5,7 @@ module Trailblazer
         module Introspect # DISCUSS: {Traverse}?
           module_function
 
-          def call(circuit, level:, **)
+          def call(circuit, level:, **) # DISCUSS: flat?
             flow_map = circuit.flow_map
             nodes    = circuit.nodes
 
@@ -27,23 +27,27 @@ module Trailblazer
         module_function
 
         def call(circuit, header: "", width_left: 33, width_right: 66, task_wrap: false, **options)
-          rows = Introspect.(circuit, level: 0)
+          rows = Introspect.(circuit, level: 0) # flat list [[level, ID, connections]]
 
           unless task_wrap
             rows = rows.find_all { |(level, _)| level == 0 } # default behavior, don't dive and traverse.
           end
 
           if task_wrap
-            pp rows
-            raise "rows contain connections, and Present doesn't get it"
-            rows = Trace::Present::Tree.render(rows, width_left: 0, symbols: Render::RIGHT_TO_LEFT_SYMBOLS)
+            # raise "rows contain connections, and Present doesn't get it"
+            captions = Trace::Present::Tree.render(rows, width_left: 0, symbols: Render::RIGHT_TO_LEFT_SYMBOLS)
               .split("\n") # FIXME.
+
+            pp captions
           end
 
 
-          cells = rows.collect do |_level, id, connections|
+          cells = rows.collect.with_index do |(_level, id, connections), index|
+            caption = id
+            caption = captions[index] if task_wrap
+
             [
-              id,
+              caption,
               connections.is_a?(Trailblazer::Circuit::Resolver::Fixed) ? [nil, 0] : render_next_steps(extract_next_steps(connections), **options)
             ]
           end

@@ -44,14 +44,9 @@ module Trailblazer::Developer
       module Tree
         module_function
 
-        def normalize_graph_attributes(current, _nodes, level, index:)
-          child_branches = _nodes.slice_when { |prev, curr| curr[0] == level + 1 }.to_a
+        def normalize_graph_attributes(current, rows, level, index:)
+          child_branches = rows.slice_when { |prev, (_id, current_level)| current_level == level + 1 }.to_a
           # pp child_branches#.to_a
-          # [
-          #   [[1, :a]],
-          #   [[1, :b], [2, :d], [2, :e]],
-          #   [[1, :f]]
-          # ]
 
           leaf_child_branch = child_branches.last
 
@@ -60,13 +55,18 @@ module Trailblazer::Developer
 
             child, *nephews = ary
 
+            # DISCUSS: should we introduce some Node object?
+            id, level, *attributes = child
+            options_for_node = options_for_node.merge(parent_i: index)
+            new_node = [id, level, options_for_node, *attributes]
+
             [
-              child + [**options_for_node, parent_i: index],
+              new_node,
               *normalize_graph_attributes(
                 child,
                 nephews,
-                child[0],
-                index: child[2],
+                level,
+                index: id,
               )
             ]
           end
@@ -82,13 +82,13 @@ module Trailblazer::Developer
         }
 
         def render(nodes, symbols: SYMBOLS, width_left: nil)
-          nodes_with_index = nodes.collect.with_index { |node, index| [*node, index] }
+          indexed_nodes = nodes.collect.with_index { |node, index| [index, *node] }
 
-          graph_nodes = normalize_graph_attributes(nil, nodes_with_index, -1, index: nil)
+          graph_nodes = normalize_graph_attributes(nil, indexed_nodes, -1, index: nil) # one node being [id, level, {**options}, caption, *more]
 
           tab, pipe, branch_off, terminus = symbols[:tab], symbols[:pipe], symbols[:branch_off], symbols[:terminus]
 
-          output = graph_nodes.collect do |level, string, id, options|
+          output = graph_nodes.collect do |id, level, options, caption|
             leaf, parent_i = options[:leaf], options[:parent_i]
 
             left = []
@@ -97,10 +97,11 @@ module Trailblazer::Developer
 
               # find out for which "tab" we need a pipe |, if the parent is not leaf.
               left = (0..level - 2).to_a.collect do
-                parent = graph_nodes[parent_i]
-                parent_i = parent[3][:parent_i]
+                _, _, parent_options = graph_nodes[parent_i]
 
-                parent[3][:leaf] ? tab : pipe
+                parent_i = parent_options[:parent_i]
+
+                parent_options[:leaf] ? tab : pipe
               end.reverse
 
               left << connector
@@ -110,13 +111,13 @@ module Trailblazer::Developer
               if width_left
                 left = left.reverse
                 left = left.join("")
-                _line = "#{string}#{left}"
+                _line = "#{caption}#{left}"
 
                 _line.rjust(width_left, " ")
               else
                 left = left.join("")
 
-                "#{left}#{string}"
+                "#{left}#{caption}"
               end
 
             line

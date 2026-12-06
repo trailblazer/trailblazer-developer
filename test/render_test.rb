@@ -113,9 +113,18 @@ class IntrospectTest < Minitest::Spec
     end
 
     output = Trailblazer::Developer::Render::Circuit::Introspect.(my_operation.config.circuit, level: 0)
-    pp output
+
+    # each row is [level, ID, connections resolver].
     assert_equal output, [
-      1
+      [0, :model, my_operation.config.circuit.flow_map[:model]],
+      [1, :"task_wrap.call_task", my_operation.config.circuit.nodes[:model].task.flow_map[:"task_wrap.call_task"]],
+      [2, :invoke_provider, my_operation.config.circuit.nodes[:model].task.nodes[:"task_wrap.call_task"].task.flow_map[:invoke_provider]],
+      [2, :is_signal?, my_operation.config.circuit.nodes[:model].task.nodes[:"task_wrap.call_task"].task.flow_map[:is_signal?]],
+      [2, :compute_binary_signal, my_operation.config.circuit.nodes[:model].task.nodes[:"task_wrap.call_task"].task.flow_map[:compute_binary_signal]],
+      [0, :"End.success", my_operation.config.circuit.flow_map[:"End.success"]],
+      [1, :"task_wrap.call_task", my_operation.config.circuit.nodes[:"End.success"].task.flow_map[:"task_wrap.call_task"]],
+      [0, :"End.failure", my_operation.config.circuit.flow_map[:"End.failure"]],
+      [1, :"task_wrap.call_task", my_operation.config.circuit.nodes[:"End.failure"].task.flow_map[:"task_wrap.call_task"]],
     ]
   end
 end
