@@ -75,16 +75,13 @@ module Trailblazer
           end
         end
 
-        # FIXME: Resolver::Conditional
-
         # TODO: allow different chars for signal, for b/w output.
         def render_next_steps(connections, config_for_signal: {})
           reset = "\e[0m"
           colors = {
             Activity::Right => "\e[32m",
             Activity::Left => "\e[33m",
-            # nil => "",
-            Trailblazer::Circuit::Resolver::Signal::Any => "\e[95m",
+            Trailblazer::Circuit::Resolver::Signal::Any => "\e[95m", # violet.
             false => "\e[107m",
             true => "\e[100m",
           }
@@ -93,16 +90,18 @@ module Trailblazer
           # arrow = "➜"
           arrow = "▶" #
 
-          sort_by = [Activity::Right, Activity::Left]
+          sort_by = [Activity::Right, Activity::Railway.to_h[:outputs][:success].signal, Activity::Left]
           connections = connections.sort do |(signal, next_step_id), b| # TODO: well yeah, this is pretty basic and won't work when there's a connection other than Right as element 0.
-            sort_by.index(signal) || 0 # `sort': comparison of Array with Array failed (ArgumentError) when {index} is nil.
+            sort_by.index(signal) || sort_by.size # `sort': comparison of Array with Array failed (ArgumentError) when {index} is nil.
           end
 
           special_chars_count = 0
 
           string = connections.collect do |signal, next_step_id|
-            if config = config_for_signal[signal]
+            if next_step_id.nil? && config = config_for_signal[signal] # FIXME: don't style termini of nested OPs
               arrow = config[:symbol]
+              color = config[:color]
+            elsif config = config_for_signal[signal] # FIXME: this is a terminus signal (from a nested OP) being connected to a track
               color = config[:color]
             else
               color = colors[signal] || ""

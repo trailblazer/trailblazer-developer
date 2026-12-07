@@ -105,12 +105,12 @@ class TopologyRenderTest < Minitest::Spec
 │                                        model \e[32m▶ validate\e[0m \e[33m▶ End.failure\e[0m                      │
 │                      task_wrap.call_task ──┘                                               │
 │                       invoke_provider ─┤                                                   │
-│                            is_signal? ─┤     \e[107m▶ compute_binary_signal\e[0m \e[95m▶ \e[0m                    │
+│                            is_signal? ─┤     \e[95m▶ \e[0m \e[107m▶ compute_binary_signal\e[0m                    │
 │                compute_binary_signal ──┘                                                   │
 │                                     validate \e[32m▶ End.success\e[0m \e[33m▶ End.failure\e[0m                   │
 │                      task_wrap.call_task ──┘                                               │
 │                       invoke_provider ─┤                                                   │
-│                            is_signal? ─┤     \e[107m▶ compute_binary_signal\e[0m \e[95m▶ \e[0m                    │
+│                            is_signal? ─┤     \e[95m▶ \e[0m \e[107m▶ compute_binary_signal\e[0m                    │
 │                compute_binary_signal ──┘                                                   │
 │                                  End.success \e[32m⏹ \e[0m                                            │
 │                      task_wrap.call_task ──┘                                               │
@@ -142,9 +142,9 @@ class TopologyRenderTest < Minitest::Spec
 │                                        model \e[32m▶ Validate\e[0m \e[33m▶ End.failure\e[0m                      │
 │                      task_wrap.call_task ──┘                                               │
 │                       invoke_provider ─┤                                                   │
-│                            is_signal? ─┤     \e[107m▶ compute_binary_signal\e[0m \e[95m▶ \e[0m                    │
+│                            is_signal? ─┤     \e[95m▶ \e[0m \e[107m▶ compute_binary_signal\e[0m                    │
 │                compute_binary_signal ──┘                                                   │
-│                                     Validate \e[33m⏹ End.failure\e[0m \e[32m⏹ save\e[0m                          │
+│                                     Validate \e[32m▶ save\e[0m \e[33m▶ End.failure\e[0m                          │
 │                    variable_mapping.input ─┤                                               │
 │                    in.params > params ─┤   │                                               │
 │                   invoke_provider ─┤   │   │                                               │
@@ -155,7 +155,7 @@ class TopologyRenderTest < Minitest::Spec
 │                              validate ─┤   │ \e[32m▶ End.success\e[0m \e[33m▶ End.failure\e[0m                   │
 │              task_wrap.call_task ──┘   │   │                                               │
 │               invoke_provider ─┤       │   │                                               │
-│                    is_signal? ─┤       │   │ \e[107m▶ compute_binary_signal\e[0m \e[95m▶ \e[0m                    │
+│                    is_signal? ─┤       │   │ \e[95m▶ \e[0m \e[107m▶ compute_binary_signal\e[0m                    │
 │        compute_binary_signal ──┘       │   │                                               │
 │                           End.success ─┤   │ \e[32m⏹ \e[0m                                            │
 │              task_wrap.call_task ──┘   │   │                                               │
@@ -171,7 +171,7 @@ class TopologyRenderTest < Minitest::Spec
 │                                         save \e[32m▶ End.success\e[0m \e[33m▶ End.failure\e[0m                   │
 │                      task_wrap.call_task ──┘                                               │
 │                       invoke_provider ─┤                                                   │
-│                            is_signal? ─┤     \e[107m▶ compute_binary_signal\e[0m \e[95m▶ \e[0m                    │
+│                            is_signal? ─┤     \e[95m▶ \e[0m \e[107m▶ compute_binary_signal\e[0m                    │
 │                compute_binary_signal ──┘                                                   │
 │                                  End.success \e[32m⏹ \e[0m                                            │
 │                      task_wrap.call_task ──┘                                               │
