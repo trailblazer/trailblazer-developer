@@ -12,8 +12,11 @@ module Trailblazer
             flow_map.flat_map do |id, connections|
               nested_rows = []
 
-              if nodes[id].task.is_a?(Trailblazer::Circuit) # FIXME: how to detect nesting? Topology etc
+              if nodes[id].task.is_a?(Trailblazer::Circuit) # FIXME: how to detect nesting?
                 nested_rows = call(nodes[id].task, level: level + 1)
+              elsif nodes[id].task.is_a?(Class) && nodes[id].task < Trailblazer::Activity::DSL::Topology
+              # elsif nodes[id].options[:subprocess] # FIXME: implement that.
+                nested_rows = call(nodes[id].task.config.circuit, level: level + 1)
               end
 
               [
@@ -26,7 +29,7 @@ module Trailblazer
 
         module_function
 
-        def call(circuit, header: "", width_left: 33, width_right: 66, task_wrap: false, **options)
+        def call(circuit, header: "", width_left: 45, width_right: 45, task_wrap: false, **options)
           rows = Introspect.(circuit, level: 0) # flat list [[level, ID, connections]]
 
           unless task_wrap
@@ -37,8 +40,6 @@ module Trailblazer
             # raise "rows contain connections, and Present doesn't get it"
             captions = Trace::Present::Tree.render(rows, width_left: 0, symbols: Render::RIGHT_TO_LEFT_SYMBOLS)
               .split("\n") # FIXME.
-
-            pp captions
           end
 
 
@@ -69,7 +70,7 @@ module Trailblazer
         end
 
         def extract_next_steps(connections)
-          connections.collect do |signal, (next_step_id, _)|
+          connections.values.collect do |next_step_id, signal|
             [signal, next_step_id]
           end
         end
@@ -80,9 +81,12 @@ module Trailblazer
         def render_next_steps(connections, config_for_signal: {})
           reset = "\e[0m"
           colors = {
-            Trailblazer::Activity::Right => "\e[32m",
-            Trailblazer::Activity::Left => "\e[33m",
-            nil => "",
+            Activity::Right => "\e[32m",
+            Activity::Left => "\e[33m",
+            # nil => "",
+            Trailblazer::Circuit::Resolver::Signal::Any => "\e[95m",
+            false => "\e[107m",
+            true => "\e[100m",
           }
 
           # arrow = "→"
