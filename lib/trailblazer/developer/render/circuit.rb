@@ -56,7 +56,7 @@ module Trailblazer
           content = cells.collect { |id, (nexts, special_chars_count)|
             id    = id.to_s[0, width_left]
 
-            nexts = nexts.to_s[0, width_right]
+            nexts = nexts.to_s[0, width_right + special_chars_count]
 
             "│" + id.rjust(width_left, " ") + " " + nexts.ljust(width_right + special_chars_count, " ") + " │"
           }.join("\n")

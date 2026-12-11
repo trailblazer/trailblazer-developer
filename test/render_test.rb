@@ -35,7 +35,7 @@ class RenderCircuitTest < Minitest::Spec
     assert_equal Trailblazer::Developer::Render::Circuit.(my_circuit, header: "my_circuit"),
 %(┌─my_circuit─────────────────────────────────────────────────────────────────────────────────┐
 │                    normalize_macro_interface                                               │
-│                                     is_step? \e[32m▶ normalize_id_for_step\e[0m \e[33m▶ build                   │
+│                                     is_step? \e[32m▶ normalize_id_for_step\e[0m \e[33m▶ build_node_for_task\e[0m │
 │                        normalize_id_for_step ▶ build_node_for_step\e[0m                         │
 │                          build_node_for_task ▶ build_task_wrap_pipeline\e[0m                    │
 │                          build_node_for_step ▶ build_task_wrap_pipeline\e[0m                    │
@@ -182,6 +182,18 @@ class TopologyRenderTest < Minitest::Spec
 │                                End.fail_fast \e[91m⏹ \e[0m                                            │
 │                      task_wrap.call_task ──┘                                               │
 └────────────────────────────────────────────────────────────────────────────────────────────┘)
+  end
+
+  it "automatically adjusts the left/right column when it's longer" do
+    raise "toodo"
+  end
+
+  it "allows displaying the type of the task" do
+
+  end
+
+  it "allows displaying the flow_map/resolver of each task" do
+
   end
 end
 
